@@ -1,0 +1,14 @@
+Four translations between regular polygons
+
+The files UnitSigns, Conductor, Cotangent, Conjugates, SignTransfer
+and Scale in FourTranslations/ adapt portions of the corresponding
+RowGraph files and Aligned.lean from
+
+  A four-piece lower bound for dissections between noncongruent regular polygons
+  https://github.com/kanicoro0/regular-polygon-dissection
+  version 1.1.0 (757b4a18eea87584707afe09edc34cd3d36325cd)
+  Apache License 2.0
+
+Changes include isolation from the rest of the earlier development,
+namespace and import changes, and transport of a square under two
+embeddings without having to transport its square root.

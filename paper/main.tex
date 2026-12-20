@@ -1,0 +1,488 @@
+% !TEX program = pdflatex
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[10pt,reqno,twoside]{amsart}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[paperwidth=178mm,paperheight=254mm,textwidth=374pt,textheight=584pt,
+            centering,headheight=12pt,headsep=14pt]{geometry}
+\usepackage{amssymb,mathtools,booktabs,microtype,tikz}
+\usepackage[hidelinks,bookmarksnumbered,pdfdisplaydoctitle,
+  pdftitle={Four translations between regular polygons},
+  pdfsubject={Dissections into possibly disconnected polygonal pieces},
+  pdfkeywords={regular polygons, translational equidecomposition, flag invariants, Lean}]{hyperref}
+\raggedbottom
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=3000
+\setlength{\emergencystretch}{1em}
+\setlength{\parindent}{16pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Span}{\operatorname{span}_{\Q}}
+\newcommand{\lettered}[1]{\mathsf{#1}}
+\newcommand{\repo}{\url{https://github.com/kanicoro0/regular-polygon-four-translations}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title{Four translations between regular polygons}
+\date{}
+\begin{document}
+\begin{abstract}
+Among regular polygons of equal area with different numbers of sides,
+only the square and the regular hexagon admit a dissection by at most
+four translations. Four are necessary even when each translation can
+move a disconnected finite union of polygons. We prove this using weighted
+edge endpoints, give an exact construction and formalize the classification
+in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{The classification}\label{sec:classification}
+
+We count distinct translation vectors. In Figure~\ref{fig:example},
+the tiny yellow triangle at the left of the square moves with all the
+other yellow regions.
+A \emph{piece} is a nonempty finite union of closed nondegenerate
+triangles. It may have holes or several connected components. A dissection from $P$
+to $Q$ by $q\ge1$ translations consists of pieces $U_1,\ldots,U_q$ and distinct
+vectors $v_1,\ldots,v_q$ such that
+\[
+             P=\bigcup_{i=1}^q U_i,\qquad
+             Q=\bigcup_{i=1}^q (U_i+v_i).
+\]
+In each union the interiors are pairwise disjoint. The equalities include
+the boundary, and pieces may share boundary points.
+
+\begin{theorem}\label{thm:main}
+Let $m,n\ge3$ be distinct integers and $A>0$. A regular $m$-gon and
+a regular $n$-gon, each of area $A$, can be placed to admit a dissection
+by at most four translations if and only if $\{m,n\}=\{4,6\}$. In this
+case four are necessary.
+\end{theorem}
+
+\begin{figure}[!ht]
+\centering
+\input{diagram}
+\caption{One translation per colour, drawn to the same scale.
+Each letter marks a point and its image.}\label{fig:example}
+\end{figure}
+
+The two orientations may be chosen independently. The lower bound holds
+for every placement. One example suffices for existence by scaling and reversal.
+
+\subsection*{Background}
+Hadwiger and Glur \cite{HG} characterized translational
+equidecomposability of polygons by area and signed edge lengths
+in each direction. See also \cite{Kiss}. Without a bound on the number
+of translations, any two centrally symmetric polygons of equal area
+therefore qualify. Busschop's classical square--hexagon dissection uses
+five pieces moved by translation \cite[pp.~117--120]{Frederickson}.
+Bounds that count connected pieces \cite{Previous,KKU} leave open how
+many different vectors are needed when a piece may be disconnected.
+
+Equidecomposition with a prescribed finite set of motions occurs in
+the work of Gardner and Laczkovich \cite{Gardner}. For regular polygons
+and rectangles, Kish \cite{Kish} treats the two-piece problem with
+disconnected polygonal pieces and arbitrary isometries. See also
+\cite{Danny,Saito} for related two-piece obstructions. We know of no
+earlier classification for four translations under the present convention.
+
+\subsection*{Proof strategy}
+Choose one translation vector and subtract it from all the vectors.
+With at most four translations the differences span at most three
+dimensions over $\Q$. We project edge endpoints
+modulo this span and compare their quadratic moments. These can distinguish
+centrally symmetric polygons even when all signed lengths vanish. Cyclotomic degrees then give
+the lower bound. We verify Figure~\ref{fig:example} by cancelling
+oriented edges in Section~\ref{sec:construction}.
+
+\section{What the endpoints record}\label{sec:tests}
+
+Identify the plane with $\C$. A nonempty finite union of closed polygonal
+regions qualifies as a piece, since the edge lines subdivide it into
+convex cells that can be triangulated. Let $d$ be an unoriented
+line direction.
+For a function $f$ on the plane with values in an abelian group put
+\begin{equation}\label{eq:trace}
+         T_d(P,f)=\sum_{a\to b\,\parallel\,d}\bigl(f(a)-f(b)\bigr),
+\end{equation}
+where boundary segments are oriented with the interior on the left.
+To define the sum even at self-contacts, use the arrangement of the
+triangle edge lines. Retain the finite
+edges with the set on exactly one side. Further subdivision does not
+change the sum, by telescoping. A common refinement therefore shows
+that the definition is independent of the presentation and additive
+under dissection. Along each internal edge the two contributions cancel.
+
+For $f(x)=x$ each summand is translation invariant. In a regular polygon
+with an even number of sides this test vanishes in every direction.
+For an odd number $j$ of sides it is nonzero in exactly $j$ directions.
+Thus two regular polygons with different side counts related by a
+translational dissection must both have even side counts.
+
+Translate the target by $-v_1$ and put
+\begin{equation}\label{eq:space}
+       V=\Span\{v_i-v_1:1\le i\le q\},\qquad
+       W=\C/V,\qquad \dim_{\Q} V\le q-1 .
+\end{equation}
+Write $[x]$ for the class of $x$ in $W$. All dimensions and linear
+forms below are over $\Q$. For any linear forms $F,G$ on $W$ take
+$f(x)=F([x])G([x])$. This weight is unchanged by all the normalized
+translations, so the two polygons have equal sums \eqref{eq:trace}.
+No discreteness assumption on the translation group is needed.
+
+For fixed $d$, the signed count of endpoints in one coset of $V$ is,
+up to sign, a rank-zero Hadwiger invariant for this subgroup
+\cite[\S\S5.2, 5.5]{GL}, \cite[after Theorem~1.2]{LL}. The products
+of linear forms weight these counts uniformly across directions. A single
+form would give zero after summing over a pair of opposite edges, just
+as in the length test. A product captures how the endpoints of one edge
+are placed relative to the other.
+
+\pagebreak[3]
+Let $x_0,\ldots,x_{j-1}$ be the radius vectors of a regular $j$-gon
+in counterclockwise order, with indices read cyclically. Write $D_j$
+for their rational span. If $j$ is even, the direction of the edge from
+$x_i$ to $x_{i+1}$ occurs just twice. The two contributions together are
+\begin{equation}\label{eq:pair}
+  2\bigl(F([x_i])G([x_i])-F([x_{i+1}])G([x_{i+1}])\bigr).
+\end{equation}
+Indeed, adding the terms for the antipodal edge cancels all terms
+involving the centre. Thus the centres can be dropped independently. For instance, a direction
+missing on the other polygon forces the product in \eqref{eq:pair}
+to take the same value at the two adjacent radii for every $F,G$.
+
+\begin{lemma}\label{lem:projection}
+For the two even polygons above, if all the quadratic sums of one vanish, its projected radii
+are equal up to sign. Their span has dimension at most one, and is zero
+if $6\mid j$. If some common quadratic sum is nonzero, the images of
+$D_m$ and $D_n$ in $W$ coincide.
+\end{lemma}
+
+\begin{proof}
+Suppose a form $F$ is nonzero on one projected radius and that
+\eqref{eq:pair} vanishes in every direction for this $F$ and all $G$.
+Taking $G=F$ shows that the values of $F$ on the projected radii are
+equal up to sign, and none is zero. Varying $G$ shows that the radii
+themselves agree in $W$ up to the same signs. Explicitly, if
+$F([x_i])=\varepsilon_i F([x_0])$ with $\varepsilon_i\in\{1,-1\}$,
+then $G([x_i])=\varepsilon_i G([x_0])$ for every $G$. Linear forms
+separate points, so $[x_i]=\varepsilon_i[x_0]$. In particular all
+products are constant on these radii.
+
+This proves the first assertion, the case of all zero images being
+immediate. If $6\mid j$, three consecutive radii of an inscribed regular
+hexagon satisfy $u_0+u_2=u_1$. Three signed copies of a nonzero vector
+cannot satisfy this relation.
+
+If the two projected spans differ, there is a form $F$ vanishing on
+one and nonzero on some radius of the other. For this $F$ and every
+$G$ all sums vanish on the first polygon, hence also on the second.
+The argument above makes every quadratic sum zero on both, proving
+the last assertion.
+\end{proof}
+
+\section{The two rational spans}\label{sec:spans}
+
+Put $\zeta_j=\exp(2\pi\ii/j)$. For any oriented side vector $e_j$ of
+the regular $j$-gon,
+\begin{equation}\label{eq:span}
+      D_j=x_0\Q(\zeta_j)=e_j\Q(\zeta_j),\qquad
+      \dim D_j=\varphi(j).
+\end{equation}
+Here $\varphi(j)$ counts the units modulo $j$. The radii are
+$x_0\zeta_j^i$. The powers of $\zeta_j$ span its field, and an edge
+vector differs from a radius by the factor $\zeta_j-1$. For even $j\ge4$ this dimension
+is at least two. For $j=2h\ge8$ it is at least four, since in addition
+to $\pm1$ we have the two units $\pm(h-1)$ if $h$ is even, or
+$\pm(h-2)$ if $h$ is odd.
+
+For completeness we give the cyclotomic argument for \eqref{eq:span}. The polynomial
+$\Phi_j$ of the primitive $j$th roots is monic integral by induction
+from $X^j-1=\prod_{d\mid j}\Phi_d$. If a primitive root $\xi$ and
+$\xi^p$, for a prime $p\nmid j$, had distinct monic irreducible factors
+$f,g$ over $\Q$, these would be integral by Gauss's lemma and $f$
+would divide $g(X^p)$. Modulo $p$ the latter is $g(X)^p$, so the two factors would have
+a common irreducible divisor modulo $p$. This contradicts
+squarefreeness of $X^j-1$ in that characteristic. Iteration gives all primitive roots as
+conjugates. This proves the degree formula and gives the automorphisms
+$\zeta_j\mapsto\zeta_j^a$ for every unit $a$ modulo $j$.
+
+\begin{lemma}\label{lem:separate}
+Let $4\le m<n$ be even and the areas equal. Then $D_m\cap D_n=0$
+unless $(m,n)=(4,12)$ and no side of the square is parallel to a side
+of the dodecagon.
+\end{lemma}
+
+\pagebreak[3]
+\begin{proof}
+We adapt the sign argument of \cite[Appendix~A]{Previous}.
+A nonzero common vector in \eqref{eq:span} would put
+$z=e_m/e_n$ in $K=\Q(\zeta_{\operatorname{lcm}(m,n)})$ for any choices
+of the two sides. Dividing each polygon into triangles at its centre gives the area
+$j|e_j|^2\cot(\pi/j)/4$, so
+\begin{equation}\label{eq:cot}
+     z\bar z=\frac{|e_m|^2}{|e_n|^2}
+           =\frac{n\cot(\pi/n)}{m\cot(\pi/m)} .
+\end{equation}
+The automorphisms of $K$ commute with complex conjugation, so every
+conjugate of the left side is positive. In the ratio on the right
+the factor $\ii$ in $\cot(\pi/j)=\ii(\zeta_j+1)/(\zeta_j-1)$ cancels.
+Consequently $\cot(a\pi/n)$ and $\cot(a\pi/m)$ have the same sign
+for every unit $a$ modulo $\operatorname{lcm}(m,n)$.
+
+Let $g=\gcd(m,n)$. By the Chinese remainder theorem, a unit modulo
+$m$ and one modulo $n$ that agree modulo $g$ must lie in the same
+half of their respective residue intervals $[0,m)$ and $[0,n)$.
+In particular $g\ge4$, by comparing $1$ with $-1$ and using evenness.
+
+Choose a prime $p\mid n/g$ and put $D=n/p$. Thus $g\mid D$ and
+$D\ge4$ is even. The integer $1+(p-1)D$ lies above $n/2$ and agrees
+with $1$ modulo $g$. It cannot be a unit modulo $n$, so it is divisible
+by $p$. This rules out $p=2$. If $p\ge5$, the same argument applies to
+$1+(p-2)D$, forcing $p\mid D$ and giving a contradiction.
+
+Thus $p=3$ and $D\equiv1\pmod3$. Since $g\mid D$ but $3\mid n$,
+we have $3\nmid m$. For $D>6$
+the two units $3+D$ and $3+2D$ modulo $n=3D$ straddle the midpoint.
+Both agree modulo $g$ with the unit $3$ modulo $m$, which is impossible.
+Hence $D=4$, $n=12$, and $g=4$. The possibility $m=8$ is excluded by
+the units $5$ modulo $8$ and $1$ modulo $12$.
+
+For $m=4$ and $n=12$, choose parallel sides if available. Then
+$z$ is real, so $z\in\Q(\zeta_{12})\cap\R=\Q(\sqrt3)$, whereas
+\eqref{eq:cot} gives
+\[
+        z^2=6+3\sqrt3=\bigl((3+\sqrt3)/\sqrt2\bigr)^2 .
+\]
+This is impossible since $\sqrt2\notin\Q(\sqrt3)$, as is seen by
+squaring $a+b\sqrt3$ with $a,b\in\Q$.
+\end{proof}
+
+\subsection*{The lower bound}
+Order the two even side counts so that $m<n$. Assume $q\le4$, so that
+$\dim V\le3$. In the exceptional situation left by Lemma~\ref{lem:separate},
+each side direction occurs on just one polygon. All quadratic sums then
+vanish. Lemma~\ref{lem:projection} gives $D_{12}\subseteq V$, impossible
+since $\varphi(12)=4$. We may therefore use $D_m\cap D_n=0$ throughout.
+
+Suppose $n\ge8$. If some quadratic sum is nonzero, the projected spans
+coincide. Then $D_n\subseteq D_m+V$, so reduction modulo $D_m$ gives
+$\dim V\ge\dim D_n\ge4$. If all sums vanish, the image of $D_m+D_n$
+has dimension at most two, and hence
+\[
+              \dim V\ge \varphi(m)+\varphi(n)-2\ge4 .
+\]
+Both cases contradict \eqref{eq:space}.
+
+Only $(4,6)$ remains. A square and a regular hexagon share at most
+one side direction, since no two hexagon sides are perpendicular.
+For fixed $F,G$, summing \eqref{eq:trace} over all directions gives zero
+by telescoping. Since only a common direction could contribute, every
+quadratic sum vanishes. Hence $D_6\subseteq V$ and the image of $D_4$
+has dimension at most one. It follows that
+\[
+                    q-1\ge\dim V\ge 2+2-1=3.
+\]
+In fact $V$ contains a square side vector. If two consecutive square
+radii agree modulo $V$, their difference belongs to $V$. If they are
+negatives modulo $V$, their sum belongs to $V$ and is parallel and
+equal in length to the next side.
+
+\clearpage
+\section{A square and a regular hexagon}\label{sec:construction}
+
+Here are exact instructions for Figure~\ref{fig:example}. Use Cartesian
+coordinates and set
+\[
+       s=\sqrt3,\qquad w=\sqrt{2s-3},\qquad
+       \tau=3-\frac{13w}{3+w}.
+\]
+The hexagon has centre zero and first vertex $(1,0)$. Give the square
+centre $c$, side vector $e$ and first vertex $c+r$, where
+\[
+        c=\frac{\tau}{12}(3,sw),\qquad
+        e=\tfrac12(3,sw),\qquad r=\tfrac14(3-sw,3+sw).
+\]
+Here $r$ is half the sum of $e$ and its positive quarter-turn, and
+$|e|^2=3s/2$ is the hexagon's area.
+
+The four translation vectors from square to hexagon are
+\begin{equation}\label{eq:vectors}
+ \begin{aligned}
+  12v_{\lettered A}&=(-9,s(10w-6)), & 12v_{\lettered B}&=(0,s(7w-6)),\\
+  12v_{\lettered C}&=(0,s(13w-12)), & 12v_{\lettered D}&=(9,s(16w-6)).
+ \end{aligned}
+\end{equation}
+Their differences realize precisely the three dimensions required above.
+Indeed $v_{\lettered D}-v_{\lettered A}=e$, and with
+$u=v_{\lettered B}-v_{\lettered A}$ and $t=v_{\lettered B}-v_{\lettered C}$
+we have $e+2u=(3,0)$ and $e-2u+2t=(0,s)$. The last two vectors span
+the hexagon's radius space over $\Q$.
+
+To specify the cuts we use six families of lines. For a point $(x,y)$ put
+\begin{equation}\label{eq:lines}
+\begin{aligned}
+ U&=2(sx+wy)-\tau, & Y&=\tfrac23(sy-wx), & X&=4x,\\
+ Z&=4sy, & P&=Z+12x, & M&=Z-12x.
+\end{aligned}
+\end{equation}
+The square is given by $|U|\le3$, $|Y|\le1$, and the hexagon by
+$|Z|\le6$, $|P|,|M|\le12$. Thus only the vertical lines introduce
+a direction other than those of the two polygons. In Table~\ref{tab:lines}
+each index occurs on at least two nonparallel lines. For example,
+at vertex~2, $U=-3$ and $Y=0$ give $x=(\tau-3)/4$, $y=wx/s$.
+Here $P=(3+w)(\tau-3)$, so the third condition $P=-13w$ fixes $\tau$.
+Use each column of Table~\ref{tab:triangles} as one piece, taking the
+union of its closed triangles.
+
+\begin{table}[ht]
+\caption{Lines determining the vertices in the square. Each index gives a
+point on the indicated line.}\label{tab:lines}
+\centering\small
+\input{lines}
+\end{table}
+\begin{table}[ht]
+\caption{The four pieces. Each triple lists the vertices of one
+triangle in counterclockwise order.}\label{tab:triangles}
+\centering\small
+\input{triangles}
+\end{table}
+
+\subsection*{Verification}
+Solve two independent line equations per index. Substitution confirms
+all remaining incidences. Use the basis $1,s,w,sw$, reducing by $s^2=3$
+and $w^2=2s-3$. Indeed $2s-3$ has negative conjugate in $\Q(s)$,
+so it cannot be a square there. All coordinates, including
+the translated ones, have denominator dividing $264$ in this basis.
+For the sign of a determinant use the componentwise bounds
+\[
+ (17320,6812,11799)<10^4(s,w,sw)<(17321,6813,11800),
+\]
+obtained by squaring. To bound from below, use the upper endpoint for
+each negative coefficient and the lower endpoint otherwise. For the 64
+triples $(a,b,c)$ the least resulting lower bound for $10^4\cdot264^2\det(b-a,c-a)$ is $3\,587\,760$.
+In particular all triangles have positive orientation.
+
+Next check the oriented edges, first on the square and then after
+applying \eqref{eq:vectors} on the hexagon. Combine coincident vertices
+by equality of the four coefficients in each coordinate.
+\begin{enumerate}
+\item List the three directed edges of every triangle and append the
+boundary of the polygon in clockwise order. Cancel oppositely directed
+copies of the same segment with multiplicities.
+\item Pick any remaining edge $a\to b$. Extract all remaining edges
+whose two endpoints $p$ satisfy $\det(b-a,p-a)=0$.
+Check that the multisets of starts and ends in this group are equal.
+Repeat until the list is empty.
+\end{enumerate}
+On $U=-3$ the cycle is $0\to1\to2\to3\to5\to0$, including the
+reversed square edge. For an example after translation, write
+$\lettered A_i$ for vertex $i$ shifted by $v_{\lettered A}$ and similarly
+for the other letters. On the lower left side of the hexagon we obtain
+$\lettered A_9\to\lettered A_{22}=\lettered C_2\to\lettered C_4\to
+\lettered A_9$.
+
+In both lists the start and end multisets agree in every group.
+Here are the distinct vertex counts, the numbers of edges left by step~1
+and the sizes of the groups removed in step~2.
+\[
+\begin{array}{@{}lrrl@{}}
+\toprule
+ &\text{Vertices}&\text{Edges left}&\text{Group sizes in step 2}\\
+\midrule
+\text{Square}&46&42&3,3,3,3,4,4,4,5,6,7\\
+\text{Hexagon}&47&46&3,3,3,3,3,3,4,4,4,5,5,6\\
+\bottomrule
+\end{array}
+\]
+
+On each line the signed multiplicity starts at zero and jumps by the
+start count minus the end count at each endpoint. Thus it stays zero.
+The oriented triangle boundaries therefore sum to the polygon boundary.
+Off the edge lines, the number of triangles covering a point equals the
+polygon indicator. To see this, approach the point from outside all
+figures along a segment avoiding vertices and crossings of
+nonparallel edges.
+Crossing from right to left adds one and the reverse crossing subtracts one.
+
+Both the polygon and the union of triangles are closures of their
+interiors, so equality extends to the boundaries. Any overlap of piece
+interiors would contain a point off the edge lines, contradicting the
+count. This proves the dissection and completes the proof of
+Theorem~\ref{thm:main}. \hfill$\square$
+
+\section*{Formal verification}
+In Lean~4, \texttt{FourTranslations.Article.classification}
+uses convex hulls of equally spaced points and Lebesgue area. Under the
+hypotheses of Theorem~\ref{thm:main}, for $0\le k\le4$ a dissection by
+at most $k$ translations exists exactly when $\{m,n\}=\{4,6\}$ and $k=4$. The proof checks both closed covers, including the determination
+of the vertices from Table~\ref{tab:lines}. The formalization and
+reproduction instructions are at \repo.
+
+\subsection*{Research and writing}
+The project was initiated and directed by k.a.256. AI systems carried out
+most of the mathematical exploration, proof development, formalization
+and writing. This manuscript (December 2026) has not been peer reviewed.
+
+\begin{thebibliography}{11}
+\raggedright
+
+\bibitem{Danny}
+DannyExperiments,
+\emph{Three pieces are necessary in Dudeney's Joiner's Problem},
+version 1.0.0 (2026).
+\href{https://doi.org/10.5281/zenodo.24831125}{doi:10.5281/zenodo.24831125}.
+
+\bibitem{Previous}
+\emph{A four-piece lower bound for dissections between noncongruent regular
+polygons}, \href{https://github.com/kanicoro0/regular-polygon-dissection}{manuscript
+and Lean~4 formalization}, version 1.1.0 (2026).
+
+\bibitem{Frederickson}
+G.~N. Frederickson, \emph{Dissections: Plane \& Fancy},
+Cambridge University Press, 1997.
+
+\bibitem{Gardner}
+R.~J. Gardner and M. Laczkovich, \emph{The Banach--Tarski theorem on
+polygons, and the cancellation law}, Proc. Amer. Math. Soc. \textbf{109}
+(1990), 1097--1102.
+
+\bibitem{GL}
+S. Grepstad and N. Lev, \emph{Sets of bounded discrepancy for
+multi-dimensional irrational rotation}, Geom. Funct. Anal.
+\textbf{25} (2015), 87--133. \arxiv{1404.0165}.
+
+\bibitem{HG}
+H. Hadwiger and P. Glur, \emph{Zerlegungsgleichheit ebener Polygone},
+Elem. Math. \textbf{6} (1951), 97--106.
+
+\bibitem{Kish}
+Kish, \emph{No two-piece dissection of a regular hexagon into a rectangle,
+and the same for every regular $n$-gon with $n\ge5$},
+\href{https://hexagonmath.org/2611.01467v1}{Hexagon 2611.01467v1} (2026).
+
+\bibitem{Kiss}
+G. Kiss and M. Laczkovich, \emph{Invariants and equidecomposability in
+rings of polygons with sides of given directions}, \arxiv{2507.08608v2} (2026).
+
+\bibitem{KKU}
+E. Kranakis, D. Krizanc and J. Urrutia, \emph{Efficient regular polygon
+dissections}, Geom. Dedicata \textbf{80} (2000), 247--262.
+
+\bibitem{LL}
+N. Lev and B. Liu, \emph{Multi-tiling and equidecomposability of polytopes
+by lattice translates}, Bull. Lond. Math. Soc. \textbf{51} (2019),
+1079--1098. \arxiv{1804.09920}.
+
+\bibitem{Saito}
+Y. Saito, \emph{Regular polygon dissections into rectangles},
+research repository (2026).
+\href{https://github.com/retortpasta/regular-octagon-three-piece-dissection}{GitHub}.
+
+\end{thebibliography}
+\end{document}
