@@ -45,7 +45,9 @@ jobs:
       - name: Install pdfLaTeX and fonts
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y lmodern texlive-fonts-recommended \
+          sudo apt-get install --no-install-recommends -y lmodern poppler-utils texlive-fonts-recommended \
             texlive-latex-base texlive-latex-recommended texlive-pictures
       - name: Compare two clean builds from the sources and the submission archive
         run: python3 paper/build.py --portable
+      - name: Reconstruct the printed sets and check all triangle pairs
+        run: python3 verification/readback.py

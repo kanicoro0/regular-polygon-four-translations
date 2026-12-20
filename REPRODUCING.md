@@ -49,6 +49,18 @@ To regenerate those files intentionally, pass `--write` to the two scripts
 in that order. Run the proof checks again after changing any mathematical
 input. Only the plotting step rounds coordinates.
 
+To check the construction directly from the committed PDF, install
+Poppler's `pdftotext` (`poppler-utils` on Debian or Ubuntu) and run
+
+~~~sh
+python3 verification/readback.py
+~~~
+
+This reads the four vectors and both tables on pages 5–6. It uses the
+board and line formulas transcribed in the script, reconstructs the
+triangles and checks containment, pairwise separation and area on both
+boards. The [audit](AUDIT.md) explains why these tests suffice.
+
 ## Paper and submission ZIP
 
 Use pdfLaTeX with the AMS classes, Latin Modern, Mathtools, Booktabs,

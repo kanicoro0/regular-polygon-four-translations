@@ -84,21 +84,24 @@ five pieces moved by translation \cite[pp.~117--120]{Frederickson}.
 Bounds that count connected pieces \cite{Previous,KKU} leave open how
 many different vectors are needed when a piece may be disconnected.
 
-Equidecomposition with a prescribed finite set of motions occurs in
-the work of Gardner and Laczkovich \cite{Gardner}. For regular polygons
-and rectangles, Kish \cite{Kish} treats the two-piece problem with
-disconnected polygonal pieces and arbitrary isometries. See also
-\cite{Danny,Saito} for related two-piece obstructions. We know of no
-earlier classification for four translations under the present convention.
+Gardner and Laczkovich \cite{Gardner} studied equidecomposition with a
+prescribed finite set of motions. For a regular $n$-gon ($n\ge5$) and a
+rectangle, Kish \cite{Kish} rules out two possibly disconnected polygonal
+pieces even under arbitrary isometries. Saito \cite[Theorems~1 and~3]{Saito}
+allows more general sets and also excludes three translations for $n\ne6$,
+using parallel slices or lattice periodization. See \cite{Danny} for a
+related two-piece obstruction.
+We know of no earlier classification for four translations under our conventions.
 
 \subsection*{Proof strategy}
-Choose one translation vector and subtract it from all the vectors.
-With at most four translations the differences span at most three
-dimensions over $\Q$. We project edge endpoints
-modulo this span and compare their quadratic moments. These can distinguish
-centrally symmetric polygons even when all signed lengths vanish. Cyclotomic degrees then give
-the lower bound. We verify Figure~\ref{fig:example} by cancelling
-oriented edges in Section~\ref{sec:construction}.
+Subtract one of the translation vectors from all the others. With four
+translations the differences can generate a nondiscrete group spanning
+the plane, but their rational span has dimension at most three.
+We compare quadratic moments of edge
+endpoints modulo this span. These can distinguish polygons even when all
+signed lengths vanish. Cyclotomic degrees then give the lower bound.
+We verify Figure~\ref{fig:example} by cancelling oriented edges in
+Section~\ref{sec:construction}.
 
 \section{What the endpoints record}\label{sec:tests}
 
@@ -133,7 +136,6 @@ Write $[x]$ for the class of $x$ in $W$. All dimensions and linear
 forms below are over $\Q$. For any linear forms $F,G$ on $W$ take
 $f(x)=F([x])G([x])$. This weight is unchanged by all the normalized
 translations, so the two polygons have equal sums \eqref{eq:trace}.
-No discreteness assumption on the translation group is needed.
 
 For fixed $d$, the signed count of endpoints in one coset of $V$ is,
 up to sign, a rank-zero Hadwiger invariant for this subgroup
@@ -419,10 +421,12 @@ Theorem~\ref{thm:main}. \hfill$\square$
 \section*{Formal verification}
 In Lean~4, \texttt{FourTranslations.Article.classification}
 uses convex hulls of equally spaced points and Lebesgue area. Under the
-hypotheses of Theorem~\ref{thm:main}, for $0\le k\le4$ a dissection by
-at most $k$ translations exists exactly when $\{m,n\}=\{4,6\}$ and $k=4$. The proof checks both closed covers, including the determination
-of the vertices from Table~\ref{tab:lines}. The formalization and
-reproduction instructions are at \repo.
+hypotheses of Theorem~\ref{thm:main}, for $0\le k\le4$ at most $k$
+translations suffice exactly when $\{m,n\}=\{4,6\}$ and $k=4$.
+Separate theorems verify that the lines in Table~\ref{tab:lines} determine
+the vertices and that the triangles in Table~\ref{tab:triangles} give
+both closed covers under \eqref{eq:vectors}. The proofs and reproduction
+instructions are at \mbox{\repo}.
 
 \subsection*{Research and writing}
 The project was initiated and directed by k.a.256. AI systems carried out
@@ -480,9 +484,9 @@ by lattice translates}, Bull. Lond. Math. Soc. \textbf{51} (2019),
 1079--1098. \arxiv{1804.09920}.
 
 \bibitem{Saito}
-Y. Saito, \emph{Regular polygon dissections into rectangles},
-research repository (2026).
-\href{https://github.com/retortpasta/regular-octagon-three-piece-dissection}{GitHub}.
+Y. Saito, \emph{Dissecting regular polygons into rectangles with arbitrary
+sets}, \href{https://github.com/retortpasta/regular-octagon-three-piece-dissection/blob/94df3c72d17d64a5eb27452909fadc273a124564/motions.md}{manuscript}
+(14 December 2026).
 
 \end{thebibliography}
 \end{document}

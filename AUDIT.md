@@ -33,6 +33,9 @@ the theorem by definitional equality.
 `Article.possible_iff` proves the equivalence with the internal representation
 for **every** budget. In particular, there is no assumed reduction to a
 finite list of orientations, coordinates or cut patterns in the lower bound.
+The paper and Lean both use the triangle-union definition of a piece.
+The observation about triangulating a region given by its boundary explains
+the usual geometric interpretation of this definition.
 A count of connected components or an arbitrary measurable partition would
 be a different problem.
 
@@ -64,6 +67,12 @@ equations. Lean independently proves that the supplied points are exactly
 their solutions. It checks the finite tests by kernel reduction. No external
 computation or floating-point sign is an axiom of the proof.
 
+The existence proof in `Article.classification` uses the coordinates
+directly. The link to the shorter description in print is a separate
+result. In `Cert.Example`, `table_sound` supplies a solution of Table 1,
+`table_unique` identifies every solution on the 46 indices, and `printed`
+proves both covers for any such solution with the vectors in (6).
+
 * The four columns have 19, 15, 19 and 11 positively oriented triangles.
   The sum of their doubled areas is `3s`. The smallest determinant lower
   bound after scaling by `10000 × 264²` is 3,587,760.
@@ -77,6 +86,21 @@ computation or floating-point sign is an axiom of the proof.
   extra `(1/264,0)` were rejected by the sign, area and boundary checks
   respectively. The diagram uses rounded coordinates only for display.
 
+### Checking the typeset construction
+
+The [PDF check](verification/readback.py) extracts the four vectors in
+(6) and both tables from the final PDF, compares the tables with the text
+files and solves for the vertices again. The board and line formulas are
+transcribed from Section 4. This check uses the power basis of the positive
+root of `w⁴ + 6w² − 3 = 0`. It bounds signs by rational interval arithmetic.
+
+On each board all 64 triangles lie in the polygon. For each of the 2,016
+pairs, a supporting line of one triangle separates the two interiors.
+The sum of the areas equals the area of the polygon computed by a fan.
+The finite union is closed, so a missed point would leave a relatively
+open subset of positive area. This verifies both covers without using
+boundary cancellation.
+
 ## Verification record
 
 * Lean 4.19.0, Mathlib v4.19.0 at `c44e0c8ee63ca166450922a373c7409c5d26b00b`.
@@ -89,7 +113,11 @@ computation or floating-point sign is an axiom of the proof.
   The expanded theorem type and the cases `6 → 4` with four vectors,
   `4 → 6` with three, and `4 → 12` with four were checked.
 * Lean's own kernel replay with lean4checker passed for all 38 modules.
-  In a separate check, the Rust kernel nanoda 0.4.33 accepted all 38,228
+  A second replay with `--fresh FourTranslations.Printed` started with an
+  empty environment and also passed, including the imports from Mathlib.
+  This took 30 min 27 s on the audit machine. The checker skips unsafe and
+  partial declarations as documented in its implementation.
+* In a separate check, the Rust kernel nanoda 0.4.33 accepted all 38,228
   declarations in the transitive export of the eight listed
   [roots](verification/external-types.txt), including dependencies from
   Lean and Mathlib. This count describes the export only. Its SHA-256 was
@@ -98,12 +126,16 @@ computation or floating-point sign is an axiom of the proof.
   substituted for the classification proof with its type left intact.
 * Two isolated pdfLaTeX builds, one from the four source files and one
   from the ZIP, agreed byte for byte. All seven pages, the vector drawing,
-  table indices, citations and cross-references were inspected. The ZIP
+  table indices, citations and cross-references were inspected. All 34
+  internal links resolve, including links to all 11 references. The ZIP
   contains four TeX sources. It has no Lean files or external graphics
-  dependency. Its intended entry point is `main.tex`.
+  dependency. A plain pdfLaTeX build of `main.tex` from the ZIP without
+  a fixed timestamp gave the same text and identical page images at 144 dpi.
 * The prior-work discussion concerns scope and attribution. The proof
   uses no unproved classification result from the references. The
   historical comparison refers to the secondary account in Frederickson.
+  Saito's Theorem 3 concerns three translations to a rectangle for
+  `n ≥ 5` other than six. His conventions allow more general sets.
   No absolute priority claim is made.
 
 See [Reproducing the checks](REPRODUCING.md) for pinned checker revisions,
