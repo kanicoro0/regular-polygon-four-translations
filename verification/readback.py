@@ -2,7 +2,7 @@
 """Check the printed PDF by containment, separating lines and area.
 
 Independent of the boundary certificate, its code, the TeX and the Lean
-data. Read both tables and the four translation vectors from the PDF. The
+data. Read the tables, vectors and polygon vertex lists from the PDF. The
 board and line formulas from Section 4 are transcribed below. Comparison
 with the two text files is an additional test. Uses only integer and rational
 arithmetic, in the power basis of w.
@@ -26,22 +26,29 @@ def check(ok, message):
         raise ValueError(message)
 
 
-def page(n, mode):
-    return check_output(["pdftotext", "-enc", "UTF-8", "-f", str(n), "-l", str(n),
-                         mode, PDF, "-"], encoding="utf8").replace("−", "-")
+def pdf_text(mode):
+    return check_output(["pdftotext", "-enc", "UTF-8", mode, PDF, "-"],
+                        encoding="utf8").replace("−", "-")
 
 
 def tables():
-    source = page(5, "-raw")
-    translations = re.findall(r"12v([ABCD])=\((-?\d+),s\((\d+)w-(\d+)\)\)",
-                              "".join(source.split()))
+    source = pdf_text("-raw")
+    compact = "".join(source.split())
+    translations = re.findall(r"12v([ABCD])=\((-?\d+),s\((\d+)w-(\d+)\)\)", compact)
     check([v[0] for v in translations] == list("ABCD"), "translation vectors")
-    a = source.split("Line Vertices Line Vertices")[-1]
+    rims = re.findall(r"(\d+(?:,\d+){3})and([ABCD]\d+(?:,[ABCD]\d+){5})\.", compact)
+    check(len(rims) == 1, "polygon vertex lists")
+    # Locate the data by their headers, even when the tables move or share a page.
+    headers = re.split(r"Line\s+Vertices\s+Line\s+Vertices", source)
+    check(len(headers) == 2, "line table header")
+    a = re.split(r"\nTable\s+2\.", headers[1], maxsplit=1)[0].split("\f")[0]
     lines = [(key, value.replace(" ", ""), tuple(map(int, ids.split(","))))
              for key, value, ids in re.findall(
                  r"\b([UXZPMY])\s*=\s*(.*?)\s+(\d+(?:,\s*\d+)+)", a)]
-    rows = page(6, "-layout").splitlines()
-    header = next(r for r in rows if r.split() == list("ABCD"))
+    rows = pdf_text("-layout").splitlines()
+    headers = [r for r in rows if r.split() == list("ABCD")]
+    check(len(headers) == 1, "triangle table header")
+    header = headers[0]
     faces = []
     for row in rows[rows.index(header)+1:]:
         if not row.strip() and faces:
@@ -56,7 +63,7 @@ def tables():
         text = (ROOT/"construction"/(name+".txt")).read_text()
         check(sorted(" ".join(map(str, r)) for r in rows) == sorted(text.splitlines()),
               "PDF disagrees with "+name+".txt")
-    return lines, faces, translations
+    return lines, faces, translations, rims[0]
 
 
 def product(a, b):
@@ -204,7 +211,7 @@ def verify(board, faces, count):
 
 def main():
     check(polynomial(L) < 0 < polynomial(L+1), "root bracket")
-    lines, faces, translations = tables()
+    lines, faces, translations, (rim4, rim6) = tables()
     equations = defaultdict(list)
     for key, value, ids in lines:
         a, b, h = forms[key]
@@ -220,12 +227,18 @@ def main():
     vectors = {c: (int(a)*one/(12*one), s*(int(b)*w-int(d)*one)/(12*one))
                for c, a, b, d in translations}
     check(len(set(vectors.values())) == 4, "distinct vectors")
-    verify(square, [[point(*pts[i]) for i in ids] for _, ids in faces], 46)
-    moved = []
-    for name, ids in faces:
+
+    def moved(name, i):
         u, v = vectors[name]
-        moved.append([point(pts[i][0]+u, pts[i][1]+v) for i in ids])
-    verify(hexagon, moved, 47)
+        return point(pts[i][0]+u, pts[i][1]+v)
+
+    check([point(*pts[int(i)]) for i in rim4.split(",")] == square, "square rim")
+    corners = [(t[0], int(t[1:])) for t in rim6.split(",")]
+    check(set(corners) <= {(c, i) for c, ids in faces for i in ids}, "hexagon labels")
+    check([moved(*corner) for corner in corners] == hexagon, "hexagon rim")
+    print("OK: both counterclockwise vertex lists")
+    verify(square, [[point(*pts[i]) for i in ids] for _, ids in faces], 46)
+    verify(hexagon, [[moved(name, i) for i in ids] for name, ids in faces], 47)
 
 
 if __name__ == "__main__":

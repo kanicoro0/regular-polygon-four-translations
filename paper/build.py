@@ -50,8 +50,8 @@ def latex(directory):
     bad = re.findall(r"(?m)^.*(?:Warning:|Overfull |Underfull |Missing character:).*$", log)
     require(not bad, "Unresolved TeX diagnostics\n"+"\n".join(bad))
     info = re.search(r"Output written on main\.pdf \((\d+) pages?,", log)
-    require(info and info.group(1) == "7", "unexpected page count")
-    return pdf.read_bytes()
+    require(info and int(info.group(1)) > 0, "no pages in the output")
+    return pdf.read_bytes(), int(info.group(1))
 
 
 def check(portable, write):
@@ -69,15 +69,15 @@ def check(portable, write):
             for name in NAMES:
                 require(z.read(name) == (a/name).read_bytes(), "archive mismatch "+name)
                 (b/name).write_bytes(z.read(name))
-        pdf = latex(a)
-        require(pdf == latex(b), "PDF built from the archive differs")
+        pdf, pages = latex(a)
+        require((pdf, pages) == latex(b), "PDF built from the archive differs")
     if write:
         ARCHIVE.parent.mkdir(exist_ok=True)
         PDF.write_bytes(pdf)
         ARCHIVE.write_bytes(packed)
     if not portable:
         require(PDF.read_bytes() == pdf, "committed PDF differs, check the TeX distribution")
-    print("OK: seven pages, no layout or reference warnings, source and ZIP builds identical")
+    print(f"OK: {pages} pages, no layout or reference warnings, source and ZIP builds identical")
     print("Rebuilt PDF SHA-256", hashlib.sha256(pdf).hexdigest())
     print("Submission ZIP SHA-256", hashlib.sha256(packed).hexdigest())
 

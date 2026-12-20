@@ -39,7 +39,8 @@ python3 construction/illustrate.py
 The first script reads [the lines](construction/lines.txt) and
 [the triangles](construction/triangles.txt) in the notation of Section 4,
 with capitals S and W for the two radicals. Each line entry gives a form,
-its value and the incident indices. Each triangle entry gives its letter
+its value and a list of indices required to lie on that line. The list
+need not include every point on the line. Each triangle entry gives its letter
 and a counterclockwise triple. The script solves the incidence equations,
 compares oriented edges line by line, exercises three rejection cases
 and compares the generated [Lean data](FourTranslations/Data.lean).
@@ -56,10 +57,12 @@ Poppler's `pdftotext` (`poppler-utils` on Debian or Ubuntu) and run
 python3 verification/readback.py
 ~~~
 
-This reads the four vectors and both tables on pages 5–6. It uses the
-board and line formulas transcribed in the script, reconstructs the
-triangles and checks containment, pairwise separation and area on both
-boards. The [audit](AUDIT.md) explains why these tests suffice.
+The script locates the four vectors in (6), Tables 1 and 2 and the two
+counterclockwise vertex lists by their content, independently of page
+numbering. It uses the polygon and line formulas transcribed in the
+script, reconstructs the triangles and checks the outer vertices,
+containment, pairwise separation and area in each position.
+The [audit](AUDIT.md) explains why these tests suffice.
 
 ## Paper and submission ZIP
 
@@ -74,7 +77,7 @@ python3 paper/build.py
 
 The script builds the four sources in isolation, checks the exact ZIP
 members and repeats the build from the archive in a second empty directory.
-It requires a stable seven-page PDF with no unresolved references or box
+It requires the PDF to stabilize with no unresolved references or box
 warnings and compares both PDFs with the committed PDF. It fixes the PDF
 timestamp to 2026-12-20 00:00 UTC and normalizes ZIP metadata. The recorded
 build used pdfTeX 1.40.26 (TeX Live 2025/dev, Debian). On another TeX

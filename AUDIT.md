@@ -50,12 +50,12 @@ give the same endpoint identity.
 | --- | --- | --- |
 | Section 1 | `regular_eq_convexHull`, `triangle_eq_convexHull`, `regular_volume`, `piece_iff` and `tiles_iff` | [Hull](FourTranslations/Hull.lean), [Area](FourTranslations/Area.lean), [Article](FourTranslations/Article.lean) |
 | Section 2, (1) | A quadratic perturbation avoids the finitely many lines. Jumps telescope along each line. The ray crossing formula gives `regular_weight`. | [Probe](FourTranslations/Probe.lean), [Corners](FourTranslations/Corners.lean), [Balance](FourTranslations/Balance.lean), [Boundary](FourTranslations/Boundary.lean), [Directional](FourTranslations/Directional.lean) |
-| (2)–(3) | `difference_rank`, `linear_transport`, `product_transport`, `parity`, `moment_at`. A linear form on the quotient is used through its pullback killing the difference span. | [Span](FourTranslations/Span.lean), [Transport](FourTranslations/Transport.lean), [Trace](FourTranslations/Trace.lean) |
+| (2)–(3) | `difference_rank`, `linear_transport`, `product_transport`, `parity`, `moment_at`. Lean pulls forms on the quotient back to forms vanishing on the difference span. Product transport compares the source with the shifted target. For even side counts, opposite sides remove the dependence on the centre. | [Span](FourTranslations/Span.lean), [Transport](FourTranslations/Transport.lean), [Trace](FourTranslations/Trace.lean) |
 | Lemma 2 | `Vanishes.signed`, `Vanishes.small`, `Vanishes.sixfold` and `Balanced.dichotomy`. The latter gives one inclusion at a time. | [Collapse](FourTranslations/Collapse.lean) |
 | (4) and Lemma 3 | `degree_bound` proves the lower bound on dimension needed from (4). `disjoint_radii` compares the squared length ratio under two embeddings. For the square and dodecagon with parallel sides, a nonzero intersection would put the ratio and hence √2 in a fixed field that excludes √2. | [Span](FourTranslations/Span.lean), [Conductor](FourTranslations/Conductor.lean), [SignTransfer](FourTranslations/SignTransfer.lean), [Scale](FourTranslations/Scale.lean), [Separation](FourTranslations/Separation.lean) |
-| End of Section 3 | The unaligned square–dodecagon case forces the whole dodecagon span into `V`. For the square and hexagon, a missing square direction forces both sums to vanish. `rank_obstruction` then yields the lower bound for actual dissections in `ordered_obstruction`. | [Rank](FourTranslations/Rank.lean), [Lower](FourTranslations/Lower.lean) |
+| End of Section 3 | With no parallel sides the square–dodecagon pair forces the dodecagon span into `V`. For the square and hexagon, `Balanced.square_hexagon` gives vanishing on the square and containment of the hexagon span in `V`. The paper uses `Vanishes.square_side` to exhibit a third independent vector. Lean's `special_rank` obtains the same bound from the dimension of the projected square span. `ordered_obstruction` applies `rank_obstruction` to actual dissections. | [Rank](FourTranslations/Rank.lean), [Lower](FourTranslations/Lower.lean) |
 | Section 4, (6)–(7) and Tables 1–2 | `Cert.Example.table_unique` determines all 46 points. `Cert.Example.printed` checks the four specific unions and their images for any solution of the incidence equations. | [Data](FourTranslations/Data.lean), [Lines](FourTranslations/Lines.lean), [Boards](FourTranslations/Boards.lean), [Printed](FourTranslations/Printed.lean) |
-| Boundary verification | `Batch.valid` checks signs and all translated corners. `Mesh.boundary` proves equality of oriented chains, and `tiles_of_boundary` turns the result into exact closed covers. | [Coordinates](FourTranslations/Coordinates.lean), [Mesh](FourTranslations/Mesh.lean), [Checks](FourTranslations/Checks.lean), [Reassembly](FourTranslations/Reassembly.lean) |
+| Boundary verification | `Batch.valid` checks signs and all translated corners. `Mesh.boundary` proves equality of oriented chains, and `tiles_of_boundary` proves exact coverage and pairwise disjoint interiors in each position. | [Coordinates](FourTranslations/Coordinates.lean), [Mesh](FourTranslations/Mesh.lean), [Checks](FourTranslations/Checks.lean), [Reassembly](FourTranslations/Reassembly.lean) |
 | Theorem 1 | `Cert.Example.realization`, `Admits.rescale`, `Moves.symm`, `Article.classification` and `Article.minimum` | [Example](FourTranslations/Example.lean), [Similarity](FourTranslations/Similarity.lean), [Classification](FourTranslations/Classification.lean), [Article](FourTranslations/Article.lean) |
 
 ## Exact certificate
@@ -73,6 +73,15 @@ result. In `Cert.Example`, `table_sound` supplies a solution of Table 1,
 `table_unique` identifies every solution on the 46 indices, and `printed`
 proves both covers for any such solution with the vectors in (6).
 
+Table 1 specifies enough incidences to determine the points. It includes
+the four supporting lines of the square. Further incidences are possible,
+for example vertex 28 also lies on `X = 2`. The cut directions can be
+checked separately from the tilings. Cancel opposite edges within each
+column of Table 2. For each remaining edge, Table 1 lists both endpoints
+on one line. The [certificate check](construction/certificate.py) tests
+this before comparing the Lean data. Auxiliary edges inside a single
+piece need not have one of the six directions.
+
 * The four columns have 19, 15, 19 and 11 positively oriented triangles.
   The sum of their doubled areas is `3s`. The smallest determinant lower
   bound after scaling by `10000 × 264²` is 3,587,760.
@@ -89,10 +98,12 @@ proves both covers for any such solution with the vectors in (6).
 ### Checking the typeset construction
 
 The [PDF check](verification/readback.py) extracts the four vectors in
-(6) and both tables from the final PDF, compares the tables with the text
-files and solves for the vertices again. The board and line formulas are
-transcribed from Section 4. This check uses the power basis of the positive
-root of `w⁴ + 6w² − 3 = 0`. It bounds signs by rational interval arithmetic.
+(6), both tables and the two counterclockwise vertex lists. It compares
+the tables with the text files and solves for the vertices again. The
+polygon and line formulas are transcribed from Section 4. The script
+checks both vertex lists against the polygons, including the letters
+attached to the translated vertices. It uses the power basis of the
+positive root of `w⁴ + 6w² − 3 = 0` and rational intervals for signs.
 
 On each board all 64 triangles lie in the polygon. For each of the 2,016
 pairs, a supporting line of one triangle separates the two interiors.
@@ -100,6 +111,11 @@ The sum of the areas equals the area of the polygon computed by a fan.
 The finite union is closed, so a missed point would leave a relatively
 open subset of positive area. This verifies both covers without using
 boundary cancellation.
+
+Five deliberately corrupted PDFs were rejected. In separate copies we
+swapped two square vertices, changed a hexagon label, changed one
+translation coefficient, changed an index in Table 1 and reversed a
+triangle in Table 2.
 
 ## Verification record
 
@@ -112,8 +128,10 @@ boundary cancellation.
   dependencies on axioms are `propext`, `Classical.choice` and `Quot.sound`.
   The expanded theorem type and the cases `6 → 4` with four vectors,
   `4 → 6` with three, and `4 → 12` with four were checked.
-* Lean's own kernel replay with lean4checker passed for all 38 modules.
-  A second replay with `--fresh FourTranslations.Printed` started with an
+* The revision preserves the Lean sources, statement check, manifest and
+  toolchain. The ordinary build, statement and axiom checks, lean4checker
+  replay of all 38 modules and nanoda check were repeated.
+  An earlier replay with `--fresh FourTranslations.Printed` started with an
   empty environment and also passed, including the imports from Mathlib.
   This took 30 min 27 s on the audit machine. The checker skips unsafe and
   partial declarations as documented in its implementation.
@@ -125,18 +143,38 @@ boundary cancellation.
   The checker rejected a missing axiom permission and a different proof
   substituted for the classification proof with its type left intact.
 * Two isolated pdfLaTeX builds, one from the four source files and one
-  from the ZIP, agreed byte for byte. All seven pages, the vector drawing,
-  table indices, citations and cross-references were inspected. All 34
+  from the ZIP, agreed byte for byte. All nine pages, the vector drawing,
+  table indices, citations and cross-references were inspected. All 48
   internal links resolve, including links to all 11 references. The ZIP
   contains four TeX sources. It has no Lean files or external graphics
   dependency. A plain pdfLaTeX build of `main.tex` from the ZIP without
   a fixed timestamp gave the same text and identical page images at 144 dpi.
-* The prior-work discussion concerns scope and attribution. The proof
-  uses no unproved classification result from the references. The
-  historical comparison refers to the secondary account in Frederickson.
-  Saito's Theorem 3 concerns three translations to a rectangle for
-  `n ≥ 5` other than six. His conventions allow more general sets.
-  No absolute priority claim is made.
+  All seven numbered formulas were compared with the earlier manuscript
+  and agree apart from punctuation. The diagram, tables and README
+  animation are unchanged.
+
+## Scope of the references
+
+The classification proof is self-contained. The references identify
+related results and the origin of the sign argument.
+
+* The Hadwiger–Glur criterion is stated and recovered in Kiss and
+  Laczkovich, Theorem 1.5 and Remarks 1.6, item 3. The use of a rank-zero
+  invariant follows Grepstad and Lev, Sections 5.1–5.2 and 5.5, and Lev and
+  Liu, Section 1.4. The subgroup need not be a lattice. The paper uses
+  additivity and invariance only.
+* The reference to Busschop identifies the Wolfram demonstration by
+  title and URL. Its publisher record establishes the subject of the
+  illustration. No piece count, motion type or book page is attributed
+  to it. The work of Kranakis, Krizanc and Urrutia and that of Gardner
+  and Laczkovich are described at the level of their published abstracts.
+* The connected-interior result is Theorem 1.1 of the cited version of
+  *A four-piece lower bound*. Its Appendix A supplies the sign argument.
+  The two-piece comparisons use the polygonal result in Kish and the
+  measurable pentagon case in DannyExperiments. Saito's Theorems 1 and 3
+  concern a regular polygon with at least five sides and a rectangle.
+  The three-translation obstruction excludes the hexagon from its scope.
+  Section 6 treats the collinear and lattice cases.
 
 See [Reproducing the checks](REPRODUCING.md) for pinned checker revisions,
 commands and the distinction between local and portable PDF comparisons.
