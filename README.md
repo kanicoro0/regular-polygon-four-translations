@@ -11,9 +11,9 @@ A piece may be a disconnected finite union of closed polygonal regions, with
 holes allowed. We count distinct translation vectors. Each placement is an
 exact cover with pairwise disjoint interiors. Boundaries may be shared.
 
-![The square and the regular hexagon at the same scale. All regions of one colour move by a single vector.](construction/dissection.svg)
+![The square and the regular hexagon at the same scale. All regions of one colour move by a single vector.](construction/dissection.gif)
 
-The letters mark corresponding points. The [lines](construction/lines.txt)
+The [static diagram](construction/dissection.svg) marks corresponding points with letters. The [lines](construction/lines.txt)
 and [triangles](construction/triangles.txt) specify the figure exactly.
 The paper gives all data needed to check the construction.
 
